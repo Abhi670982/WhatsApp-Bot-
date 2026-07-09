@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: abhi-ai-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: abhi-ai-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/abhi-ai
+      - PORT=5000
+      - GROK_API_KEY=${GROK_API_KEY}
+      - GROK_MODEL=${GROK_MODEL}
+      - MAX_CONTEXT_MESSAGES=${MAX_CONTEXT_MESSAGES}
+      - AUTO_REPLY=${AUTO_REPLY}
+      - LEARNING_MODE=${LEARNING_MODE}
+      - ASSIST_MODE=${ASSIST_MODE}
+      - MIN_DELAY=${MIN_DELAY}
+      - MAX_DELAY=${MAX_DELAY}
+    depends_on:
+      - mongo
+    volumes:
+      - backend_wwebjs_auth:/app/backend/.wwebjs_auth
+      - backend_wwebjs_cache:/app/backend/.wwebjs_cache
+      - backend_logs:/app/backend/logs
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: abhi-ai-frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+  backend_wwebjs_auth:
+  backend_wwebjs_cache:
+  backend_logs:
